@@ -13,53 +13,51 @@
     ],
     "Tuesday": [
       {
-        "instanceId": "meal-1792336289742-a6so",
+        "instanceId": "meal-1792940280161-lsub",
         "recipeId": null,
-        "title": "Lemon Chicken Spaghetti",
+        "title": "HelloFresh",
         "category": "Custom Meal",
         "isManual": true,
         "slot": "Custom",
-        "addedAt": "2026-10-18T15:11:29.742Z"
+        "addedAt": "2026-10-25T14:58:00.161Z"
       }
     ],
     "Wednesday": [
       {
-        "instanceId": "meal-1792336410398-kkql",
-        "recipeId": "mikeys-favorite-buffalo-chicken-wraps",
-        "title": "Mikey's Favorite Buffalo Chicken Wraps",
-        "category": "Main Dishes",
-        "page": 23,
-        "isManual": false,
-        "slot": "Main Dishes",
-        "addedAt": "2026-10-18T15:13:30.398Z"
+        "instanceId": "meal-1792940288965-39cs",
+        "recipeId": null,
+        "title": "Hellofresh",
+        "category": "Custom Meal",
+        "isManual": true,
+        "slot": "Custom",
+        "addedAt": "2026-10-25T14:58:08.965Z"
       }
     ],
     "Thursday": [
       {
-        "instanceId": "meal-1792336234185-3kir",
-        "recipeId": "mackies-magic-grilled-cheese",
-        "title": "Mackie's Magic Grilled Cheese",
-        "category": "Main Dishes",
-        "page": 31,
-        "isManual": false,
-        "slot": "Main Dishes",
-        "addedAt": "2026-10-18T15:10:34.185Z"
+        "instanceId": "meal-1792940296866-oefb",
+        "recipeId": null,
+        "title": "HelloFresh",
+        "category": "Custom Meal",
+        "isManual": true,
+        "slot": "Custom",
+        "addedAt": "2026-10-25T14:58:16.866Z"
       }
     ],
     "Friday": [],
     "Saturday": [],
     "Sunday": [
       {
-        "instanceId": "meal-1792265079351-zqns",
+        "instanceId": "meal-1792940335459-ju4g",
         "recipeId": null,
-        "title": "Brats",
+        "title": "Lambchops",
         "category": "Custom Meal",
         "isManual": true,
         "slot": "Custom",
-        "addedAt": "2026-10-17T19:24:39.351Z"
+        "addedAt": "2026-10-25T14:58:55.459Z"
       }
     ]
   },
-  "updatedAt": "2026-10-18T15:13:47.257Z",
-  "updatedAtTs": 1792336427257
+  "updatedAt": "2026-11-24T17:38:37.058Z",
+  "updatedAtTs": 1795541917058
 }

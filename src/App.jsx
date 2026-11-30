@@ -66,6 +66,56 @@ const DAYS_OF_WEEK = [
   { key: 'Sunday', short: 'Sun' }
 ];
 
+// Helper functions to associate meals with their exact week & scheduled date so past weeks automatically fall off
+const getMondayOfDateStr = (dateStr) => {
+  if (!dateStr || typeof dateStr !== 'string' || !/^\d{4}-\d{2}-\d{2}/.test(dateStr)) {
+    const now = new Date();
+    dateStr = now.toISOString().split('T')[0];
+  }
+  const cleanDate = dateStr.slice(0, 10);
+  const [y, m, d] = cleanDate.split('-').map(Number);
+  const dt = new Date(Date.UTC(y, m - 1, d, 12, 0, 0));
+  const day = dt.getUTCDay();
+  const diff = (day + 6) % 7; // Monday = 0 ... Sunday = 6
+  dt.setUTCDate(dt.getUTCDate() - diff);
+  return dt.toISOString().split('T')[0];
+};
+
+const getDatesForWeek = (mondayStr) => {
+  if (!mondayStr || !/^\d{4}-\d{2}-\d{2}/.test(mondayStr)) {
+    mondayStr = getMondayOfDateStr();
+  }
+  const cleanMonday = mondayStr.slice(0, 10);
+  const [y, m, d] = cleanMonday.split('-').map(Number);
+  const dt = new Date(Date.UTC(y, m - 1, d, 12, 0, 0));
+  const map = {};
+  DAYS_OF_WEEK.forEach((dayObj, idx) => {
+    const dayDt = new Date(dt);
+    dayDt.setUTCDate(dt.getUTCDate() + idx);
+    map[dayObj.key] = dayDt.toISOString().split('T')[0];
+  });
+  return map;
+};
+
+const cleanMealPlanForCurrentWeek = (rawMealPlan, referenceDateStr) => {
+  if (!rawMealPlan || typeof rawMealPlan !== 'object') return {};
+  const currentMonday = getMondayOfDateStr(referenceDateStr || new Date().toISOString().split('T')[0]);
+  const cleaned = {};
+  DAYS_OF_WEEK.forEach(d => {
+    const list = Array.isArray(rawMealPlan[d.key]) ? rawMealPlan[d.key] : [];
+    cleaned[d.key] = list.filter(m => {
+      if (!m) return false;
+      let mWeek = m.weekStartDate;
+      if (!mWeek && m.scheduledDate) mWeek = getMondayOfDateStr(m.scheduledDate);
+      if (!mWeek && m.addedAt) mWeek = getMondayOfDateStr(String(m.addedAt).split('T')[0]);
+      if (!mWeek) return true;
+      // Filter out / fall off any meals belonging to a past week!
+      return mWeek >= currentMonday;
+    });
+  });
+  return cleaned;
+};
+
 // Seasonal Minimalist Neutral Color Palettes
 const SEASON_THEMES = {
   Autumn: {
@@ -241,6 +291,9 @@ export default function App() {
     Sunday: ''
   });
 
+  // Meal Planner Week Toggle (0 = This Week, 1 = Next Week)
+  const [mealPlanWeekOffset, setMealPlanWeekOffset] = useState(0);
+
   const todayDayName = useMemo(() => {
     const dayStr = new Intl.DateTimeFormat('en-US', {
       timeZone: 'America/New_York',
@@ -248,6 +301,40 @@ export default function App() {
     }).format(currentTime);
     return DAYS_OF_WEEK.some(d => d.key === dayStr) ? dayStr : 'Monday';
   }, [currentTime]);
+
+  const todayDateStr = useMemo(() => {
+    return new Intl.DateTimeFormat('en-CA', {
+      timeZone: 'America/New_York',
+      year: 'numeric',
+      month: '2-digit',
+      day: '2-digit'
+    }).format(currentTime);
+  }, [currentTime]);
+
+  const currentMonday = useMemo(() => {
+    return getMondayOfDateStr(todayDateStr);
+  }, [todayDateStr]);
+
+  const activeMealPlanMonday = useMemo(() => {
+    if (!currentMonday) return '';
+    const [y, m, d] = currentMonday.split('-').map(Number);
+    const dt = new Date(Date.UTC(y, m - 1, d + mealPlanWeekOffset * 7, 12, 0, 0));
+    return dt.toISOString().split('T')[0];
+  }, [currentMonday, mealPlanWeekOffset]);
+
+  const activeMealPlanDates = useMemo(() => {
+    return getDatesForWeek(activeMealPlanMonday);
+  }, [activeMealPlanMonday]);
+
+  const activeWeekRangeLabel = useMemo(() => {
+    if (!activeMealPlanMonday) return 'Mon – Sun';
+    const [y, m, d] = activeMealPlanMonday.split('-').map(Number);
+    const startObj = new Date(Date.UTC(y, m - 1, d, 12, 0, 0));
+    const endObj = new Date(Date.UTC(y, m - 1, d + 6, 12, 0, 0));
+    const startStr = startObj.toLocaleDateString('en-US', { month: 'short', day: 'numeric', timeZone: 'UTC' });
+    const endStr = endObj.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric', timeZone: 'UTC' });
+    return `${startStr} – ${endStr}`;
+  }, [activeMealPlanMonday]);
 
   const todayShortDateLabel = useMemo(() => {
     return new Intl.DateTimeFormat('en-US', {
@@ -516,10 +603,15 @@ export default function App() {
           localSchedTs = Number(localStorage.getItem('mackie_schedule_updated_at')) || 0;
         } catch {}
 
+        const cleanedLocalMealPlan = localBoard?.mealPlan
+          ? cleanMealPlanForCurrentWeek(localBoard.mealPlan, serverJson.meta?.currentDateEST)
+          : null;
+        const cleanedServerMealPlan = cleanMealPlanForCurrentWeek(serverJson.mealPlan, serverJson.meta?.currentDateEST);
+
         const localHasNewerMeals =
-          localBoard?.mealPlan &&
+          cleanedLocalMealPlan &&
           (localMpTs > serverMpTs ||
-            (serverMpTs === 0 && countMeals(localBoard.mealPlan) > 0 && countMeals(serverJson.mealPlan) === 0));
+            (serverMpTs === 0 && countMeals(cleanedLocalMealPlan) > 0 && countMeals(cleanedServerMealPlan) === 0));
 
         const localHasNewerGrocery =
           Array.isArray(localBoard?.groceryList) &&
@@ -576,7 +668,7 @@ export default function App() {
           weekSchedule: mergedWeekSchedule
         };
 
-        const finalMealPlan = localHasNewerMeals ? localBoard.mealPlan : serverJson.mealPlan;
+        const finalMealPlan = localHasNewerMeals ? cleanedLocalMealPlan : cleanedServerMealPlan;
         const finalMpTs = localHasNewerMeals ? (localMpTs || Date.now()) : serverMpTs;
 
         const finalGroceryList = localHasNewerGrocery ? localBoard.groceryList : serverJson.groceryList;
@@ -886,7 +978,9 @@ export default function App() {
   }, [selectedRecipeId]);
 
   // Assign a recipe to a day (Monday-Sunday) and auto-populate grocery list
-  const handleAssignRecipeToDay = async (recipe, dayKey) => {
+  const handleAssignRecipeToDay = async (recipe, dayKey, optScheduledDate, optWeekStart) => {
+    const targetScheduledDate = optScheduledDate || activeMealPlanDates[dayKey] || todayDateStr;
+    const targetWeekStart = optWeekStart || activeMealPlanMonday || currentMonday;
     try {
       const res = await fetch(`${API_BASE}/meal-plan/assign`, {
         method: 'POST',
@@ -894,7 +988,9 @@ export default function App() {
         body: JSON.stringify({
           day: dayKey,
           recipe,
-          slot: recipe.category
+          slot: recipe.category,
+          scheduledDate: targetScheduledDate,
+          weekStartDate: targetWeekStart
         })
       });
       if (res.ok) {
@@ -913,8 +1009,11 @@ export default function App() {
           );
           return next;
         });
+        const dateLabel = targetScheduledDate
+          ? new Date(targetScheduledDate + 'T12:00:00').toLocaleDateString('en-US', { month: 'short', day: 'numeric' })
+          : dayKey;
         showToast(
-          `Added "${recipe.title}" to ${dayKey} (unique items added to Grocery List)`
+          `Added "${recipe.title}" to ${dayKey} (${dateLabel})`
         );
       }
     } catch (e) {
@@ -923,9 +1022,11 @@ export default function App() {
   };
 
   // Add a manually typed meal to a day (no grocery list tie-in)
-  const handleAddCustomMealToDay = async (dayKey) => {
+  const handleAddCustomMealToDay = async (dayKey, optScheduledDate, optWeekStart) => {
     const rawTitle = (customMealInputs[dayKey] || '').trim();
     if (!rawTitle) return;
+    const targetScheduledDate = optScheduledDate || activeMealPlanDates[dayKey] || todayDateStr;
+    const targetWeekStart = optWeekStart || activeMealPlanMonday || currentMonday;
     try {
       const res = await fetch(`${API_BASE}/meal-plan/assign`, {
         method: 'POST',
@@ -933,7 +1034,9 @@ export default function App() {
         body: JSON.stringify({
           day: dayKey,
           isManual: true,
-          customTitle: rawTitle
+          customTitle: rawTitle,
+          scheduledDate: targetScheduledDate,
+          weekStartDate: targetWeekStart
         })
       });
       if (res.ok) {
@@ -948,7 +1051,10 @@ export default function App() {
           return next;
         });
         setCustomMealInputs(prev => ({ ...prev, [dayKey]: '' }));
-        showToast(`Added "${rawTitle}" to ${dayKey}`);
+        const dateLabel = targetScheduledDate
+          ? new Date(targetScheduledDate + 'T12:00:00').toLocaleDateString('en-US', { month: 'short', day: 'numeric' })
+          : dayKey;
+        showToast(`Added "${rawTitle}" to ${dayKey} (${dateLabel})`);
       }
     } catch (e) {
       console.error('Failed to add custom meal:', e);
@@ -967,7 +1073,9 @@ export default function App() {
         body: JSON.stringify({
           day: todayDayName,
           isManual: true,
-          customTitle: rawTitle
+          customTitle: rawTitle,
+          scheduledDate: todayDateStr,
+          weekStartDate: currentMonday
         })
       });
       if (res.ok) {
@@ -1051,7 +1159,11 @@ export default function App() {
 
   const handleClearWeekMeals = async () => {
     try {
-      const res = await fetch(`${API_BASE}/meal-plan/clear`, { method: 'POST' });
+      const res = await fetch(`${API_BASE}/meal-plan/clear`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ weekStartDate: activeMealPlanMonday })
+      });
       if (res.ok) {
         const json = await res.json();
         const nowTs = Date.now();
@@ -1063,7 +1175,11 @@ export default function App() {
           persistBoardToLocalStorage(next, json.mealPlanUpdatedAt || nowTs, undefined);
           return next;
         });
-        showToast('Cleared weekly meal boxes');
+        showToast(
+          mealPlanWeekOffset === 0
+            ? 'Cleared This Week’s meal boxes'
+            : 'Cleared Next Week’s meal boxes'
+        );
       }
     } catch (e) {
       console.error('Error clearing week:', e);
@@ -1461,17 +1577,6 @@ export default function App() {
     }
   };
 
-  if (loading && !boardData) {
-    return (
-      <div className={`min-h-screen ${theme.bgPage} ${theme.textPrimary} flex items-center justify-center p-6`}>
-        <div className="text-center space-y-3">
-          <div className="w-10 h-10 rounded-full border-2 border-[#9E5A43] border-t-transparent animate-spin mx-auto" />
-          <p className="font-editorial text-2xl italic">Preparing Mackie&apos;s Daily Board...</p>
-        </div>
-      </div>
-    );
-  }
-
   const mealPlan = boardData?.mealPlan || {
     Monday: [],
     Tuesday: [],
@@ -1509,10 +1614,184 @@ export default function App() {
     minute: '2-digit'
   }).format(currentTime);
 
-  const totalPlannedMeals = Object.values(mealPlan).reduce(
-    (sum, arr) => sum + (Array.isArray(arr) ? arr.length : 0),
-    0
-  );
+  const totalPlannedMeals = useMemo(() => {
+    return Object.values(mealPlan).reduce((sum, arr) => {
+      if (!Array.isArray(arr)) return sum;
+      const count = arr.filter(m => {
+        let mWeek = m.weekStartDate;
+        if (!mWeek && m.scheduledDate) mWeek = getMondayOfDateStr(m.scheduledDate);
+        if (!mWeek && m.addedAt) mWeek = getMondayOfDateStr(String(m.addedAt).split('T')[0]);
+        if (!mWeek) return mealPlanWeekOffset === 0;
+        return mWeek === activeMealPlanMonday;
+      }).length;
+      return sum + count;
+    }, 0);
+  }, [mealPlan, activeMealPlanMonday, mealPlanWeekOffset]);
+
+  // --------------------------------------------------------------------------
+  // Active Postpartum Timeline Recommendations
+  // --------------------------------------------------------------------------
+  const activePostpartumPhase = useMemo(() => {
+    const deliveryDateStr = boardData?.healthFitness?.deliveryDate || '2026-11-03';
+    const delivery = new Date(deliveryDateStr + 'T12:00:00');
+    const now = currentTime || new Date();
+    const diffDays = Math.floor((now.getTime() - delivery.getTime()) / (1000 * 60 * 60 * 24));
+
+    // Do NOT recommend postpartum items until after 03NOV her due date
+    if (diffDays <= 0) {
+      return null;
+    }
+
+    const diffWeeks = Math.floor(diffDays / 7);
+    const match = POSTPARTUM_TIMELINE_PHASES.find(
+      p => diffWeeks >= p.minWeek && diffWeeks <= p.maxWeek
+    );
+    return match || POSTPARTUM_TIMELINE_PHASES[0];
+  }, [boardData?.healthFitness?.deliveryDate, currentTime]);
+
+  // --------------------------------------------------------------------------
+  // Action Items & Tasks List Generation (Auto + Custom)
+  // --------------------------------------------------------------------------
+  const allActionItems = useMemo(() => {
+    const list = [];
+    const delSet = new Set(tasksState.deletedTaskIds || []);
+    const compSet = new Set(tasksState.completedTaskIds || []);
+
+    // 1. JBAB Commissary Grocery Run (auto-generated when unchecked items exist)
+    if (uncheckedGroceryCount > 0) {
+      const cid = 'auto-jbab-commissary-grocery-run';
+      if (!delSet.has(cid)) {
+        const topUnchecked = groceryList.filter(i => !i.checked).slice(0, 3).map(i => i.name).join(', ');
+        const extra = uncheckedGroceryCount > 3 ? ` +${uncheckedGroceryCount - 3} more` : '';
+        list.push({
+          id: cid,
+          isAuto: true,
+          title: '🛒 JBAB Commissary Grocery Run',
+          priority: 'High',
+          category: 'Groceries',
+          dueDate: 'Today / This Week',
+          details: `${uncheckedGroceryCount} item${uncheckedGroceryCount > 1 ? 's' : ''} on list: ${topUnchecked}${extra}`,
+          completed: compSet.has(cid),
+          actionLabel: 'View Grocery List',
+          onAction: () => {
+            const el = document.getElementById('grocery-list-section');
+            if (el) el.scrollIntoView({ behavior: 'smooth' });
+          }
+        });
+      }
+    }
+
+    // 2. Today's Planned Meals (Dinner & Breakfast)
+    const todayPlanned = (mealPlan[todayDayName] || []).filter(m => {
+      if (m.scheduledDate) return m.scheduledDate === todayDateStr;
+      if (m.weekStartDate) return m.weekStartDate === currentMonday;
+      const mWeek = getMondayOfDateStr(String(m.addedAt || '').split('T')[0]);
+      return mWeek === currentMonday;
+    });
+    todayPlanned.forEach((m, idx) => {
+      const mid = `auto-meal-prep-${todayDayName}-${m.instanceId || idx}`;
+      if (!delSet.has(mid)) {
+        const isBreakfast = /pancake|waffle|egg|omelet|toast|oat|bacon|sausage|breakfast|smoothie/i.test(m.title || '');
+        list.push({
+          id: mid,
+          isAuto: true,
+          title: isBreakfast ? `🍳 Prep Breakfast: ${m.title}` : `🍲 Dinner Prep: ${m.title}`,
+          priority: 'Normal',
+          category: 'Meal Plan',
+          dueDate: isBreakfast ? 'Morning' : 'Tonight 6:00 PM',
+          details: m.category ? `${m.category} • Family Favorites Cookbook` : 'Family Favorites Cookbook',
+          completed: compSet.has(mid),
+          recipeId: m.recipeId
+        });
+      }
+    });
+
+    // 3. Today's Scheduled Workouts
+    const todayWorkouts = (boardData?.healthFitness?.weeklyWorkouts?.[todayDayName]) || [];
+    todayWorkouts.forEach((w, idx) => {
+      const wid = `auto-workout-${todayDayName}-${w.instanceId || idx}`;
+      if (!delSet.has(wid)) {
+        list.push({
+          id: wid,
+          isAuto: true,
+          title: `💪 Movement: ${w.title}`,
+          priority: 'Normal',
+          category: 'Health & Fitness',
+          dueDate: 'Today',
+          details: `${w.durationMinutes || w.duration || '30'} mins • ${w.category || 'Routine'}`,
+          completed: compSet.has(wid)
+        });
+      }
+    });
+
+    // 4. Postpartum Activity Recommendations
+    if (activePostpartumPhase) {
+      const walkId = `auto-pp-walk-${activePostpartumPhase.id}`;
+      if (!delSet.has(walkId)) {
+        const dur = activePostpartumPhase.walkingRec?.duration || '15–20 mins';
+        list.push({
+          id: walkId,
+          isAuto: true,
+          title: `🚶‍♀️ Postpartum Gentle Walk (${dur})`,
+          priority: 'High',
+          category: 'Postpartum Care',
+          dueDate: 'Daily Recommendation',
+          details: activePostpartumPhase.walkingRec?.details || 'Focus on tall posture, neutral pelvis, and gentle 360° breathing.',
+          completed: compSet.has(walkId)
+        });
+      }
+
+      const stretchId = `auto-pp-stretch-${activePostpartumPhase.id}`;
+      if (!delSet.has(stretchId)) {
+        const sName = activePostpartumPhase.stretches?.[0] || 'Core & Pelvic Floor Reconnection';
+        list.push({
+          id: stretchId,
+          isAuto: true,
+          title: `🧘 Recovery Stretches (${sName})`,
+          priority: 'Normal',
+          category: 'Postpartum Care',
+          dueDate: 'Daily Routine',
+          details: 'Relieves nursing/feeding tightness and supports diastasis recti healing.',
+          completed: compSet.has(stretchId)
+        });
+      }
+    }
+
+    // 5. Mackie's Custom Added Tasks
+    const custom = Array.isArray(tasksState.customTasks) ? tasksState.customTasks : [];
+    custom.forEach(ct => {
+      if (!delSet.has(ct.id)) {
+        list.push({
+          id: ct.id,
+          isAuto: false,
+          title: ct.text || ct.title,
+          priority: ct.priority || 'Normal',
+          category: ct.category || 'General',
+          dueDate: ct.dueDate || 'To-Do',
+          details: ct.details || '',
+          completed: compSet.has(ct.id) || Boolean(ct.completed)
+        });
+      }
+    });
+
+    return list;
+  }, [tasksState, uncheckedGroceryCount, groceryList, mealPlan, todayDayName, boardData?.healthFitness, activePostpartumPhase]);
+
+  const activeTasks = useMemo(() => allActionItems.filter(t => !t.completed), [allActionItems]);
+  const completedTasks = useMemo(() => allActionItems.filter(t => t.completed), [allActionItems]);
+
+  if (loading && !boardData) {
+    return (
+      <div className={`min-h-screen ${theme.bgPage} ${theme.textPrimary} flex items-center justify-center p-6`}>
+        <div className="text-center space-y-3">
+          <div className="w-10 h-10 rounded-full border-2 border-[#9E5A43] border-t-transparent animate-spin mx-auto" />
+          <p className="font-editorial text-2xl italic">Preparing Mackie&apos;s Daily Board...</p>
+        </div>
+      </div>
+    );
+  }
+
+
 
   // --------------------------------------------------------------------------
   // Action Items & Tasks Handlers (Mackie's To-Do List)
@@ -1698,26 +1977,7 @@ export default function App() {
     }
   };
 
-  // --------------------------------------------------------------------------
-  // Active Postpartum Timeline Recommendations
-  // --------------------------------------------------------------------------
-  const activePostpartumPhase = useMemo(() => {
-    const deliveryDateStr = boardData?.healthFitness?.deliveryDate || '2026-11-03';
-    const delivery = new Date(deliveryDateStr + 'T12:00:00');
-    const now = currentTime || new Date();
-    const diffDays = Math.floor((now.getTime() - delivery.getTime()) / (1000 * 60 * 60 * 24));
 
-    // Do NOT recommend postpartum items until after 03NOV her due date
-    if (diffDays <= 0) {
-      return null;
-    }
-
-    const diffWeeks = Math.floor(diffDays / 7);
-    const match = POSTPARTUM_TIMELINE_PHASES.find(
-      p => diffWeeks >= p.minWeek && diffWeeks <= p.maxWeek
-    );
-    return match || POSTPARTUM_TIMELINE_PHASES[0];
-  }, [boardData?.healthFitness?.deliveryDate, currentTime]);
 
   // --------------------------------------------------------------------------
   // Unified Master Calendar Generator (Google Cal + Meals + Movement + Postpartum)
@@ -1810,8 +2070,19 @@ export default function App() {
       });
     }
 
-    // 2. Meal Plan items for this weekday
-    const dayMeals = mealPlan[weekdayName] || [];
+    // 2. Meal Plan items for this dateKey (automatically falls off for the next week!)
+    const allDayMeals = mealPlan[weekdayName] || [];
+    const dayMeals = allDayMeals.filter(meal => {
+      if (!meal) return false;
+      if (meal.scheduledDate) {
+        return meal.scheduledDate === dateKey;
+      }
+      if (meal.weekStartDate) {
+        return meal.weekStartDate === getMondayOfDateStr(dateKey);
+      }
+      const mealWeek = getMondayOfDateStr(String(meal.addedAt || '').split('T')[0]);
+      return mealWeek === getMondayOfDateStr(dateKey);
+    });
     dayMeals.forEach((meal, idx) => {
       const isBreakfast = /pancake|waffle|egg|omelet|toast|oat|bacon|sausage|breakfast|smoothie/i.test(meal.title || '');
       const timeStr = isBreakfast ? '08:30' : '18:00';
@@ -2010,131 +2281,6 @@ export default function App() {
     return items;
   };
 
-  // --------------------------------------------------------------------------
-  // Action Items & Tasks List Generation (Auto + Custom)
-  // --------------------------------------------------------------------------
-  const allActionItems = useMemo(() => {
-    const list = [];
-    const delSet = new Set(tasksState.deletedTaskIds || []);
-    const compSet = new Set(tasksState.completedTaskIds || []);
-
-    // 1. JBAB Commissary Grocery Run (auto-generated when unchecked items exist)
-    if (uncheckedGroceryCount > 0) {
-      const cid = 'auto-jbab-commissary-grocery-run';
-      if (!delSet.has(cid)) {
-        const topUnchecked = groceryList.filter(i => !i.checked).slice(0, 3).map(i => i.name).join(', ');
-        const extra = uncheckedGroceryCount > 3 ? ` +${uncheckedGroceryCount - 3} more` : '';
-        list.push({
-          id: cid,
-          isAuto: true,
-          title: '🛒 JBAB Commissary Grocery Run',
-          priority: 'High',
-          category: 'Groceries',
-          dueDate: 'Today / This Week',
-          details: `${uncheckedGroceryCount} item${uncheckedGroceryCount > 1 ? 's' : ''} on list: ${topUnchecked}${extra}`,
-          completed: compSet.has(cid),
-          actionLabel: 'View Grocery List',
-          onAction: () => {
-            const el = document.getElementById('grocery-list-section');
-            if (el) el.scrollIntoView({ behavior: 'smooth' });
-          }
-        });
-      }
-    }
-
-    // 2. Today's Planned Meals (Dinner & Breakfast)
-    const todayPlanned = mealPlan[todayDayName] || [];
-    todayPlanned.forEach((m, idx) => {
-      const mid = `auto-meal-prep-${todayDayName}-${m.instanceId || idx}`;
-      if (!delSet.has(mid)) {
-        const isBreakfast = /pancake|waffle|egg|omelet|toast|oat|bacon|sausage|breakfast|smoothie/i.test(m.title || '');
-        list.push({
-          id: mid,
-          isAuto: true,
-          title: isBreakfast ? `🍳 Prep Breakfast: ${m.title}` : `🍲 Dinner Prep: ${m.title}`,
-          priority: 'Normal',
-          category: 'Meal Plan',
-          dueDate: isBreakfast ? 'Morning' : 'Tonight 6:00 PM',
-          details: m.category ? `${m.category} • Family Favorites Cookbook` : 'Family Favorites Cookbook',
-          completed: compSet.has(mid),
-          recipeId: m.recipeId
-        });
-      }
-    });
-
-    // 3. Today's Scheduled Workouts
-    const todayWorkouts = (boardData?.healthFitness?.weeklyWorkouts?.[todayDayName]) || [];
-    todayWorkouts.forEach((w, idx) => {
-      const wid = `auto-workout-${todayDayName}-${w.instanceId || idx}`;
-      if (!delSet.has(wid)) {
-        list.push({
-          id: wid,
-          isAuto: true,
-          title: `💪 Movement: ${w.title}`,
-          priority: 'Normal',
-          category: 'Health & Fitness',
-          dueDate: 'Today',
-          details: `${w.durationMinutes || w.duration || '30'} mins • ${w.category || 'Routine'}`,
-          completed: compSet.has(wid)
-        });
-      }
-    });
-
-    // 4. Postpartum Activity Recommendations
-    if (activePostpartumPhase) {
-      const walkId = `auto-pp-walk-${activePostpartumPhase.id}`;
-      if (!delSet.has(walkId)) {
-        const dur = activePostpartumPhase.walkingRec?.duration || '15–20 mins';
-        list.push({
-          id: walkId,
-          isAuto: true,
-          title: `🚶‍♀️ Postpartum Gentle Walk (${dur})`,
-          priority: 'High',
-          category: 'Postpartum Care',
-          dueDate: 'Daily Recommendation',
-          details: activePostpartumPhase.walkingRec?.details || 'Focus on tall posture, neutral pelvis, and gentle 360° breathing.',
-          completed: compSet.has(walkId)
-        });
-      }
-
-      const stretchId = `auto-pp-stretch-${activePostpartumPhase.id}`;
-      if (!delSet.has(stretchId)) {
-        const sName = activePostpartumPhase.stretches?.[0] || 'Core & Pelvic Floor Reconnection';
-        list.push({
-          id: stretchId,
-          isAuto: true,
-          title: `🧘 Recovery Stretches (${sName})`,
-          priority: 'Normal',
-          category: 'Postpartum Care',
-          dueDate: 'Daily Routine',
-          details: 'Relieves nursing/feeding tightness and supports diastasis recti healing.',
-          completed: compSet.has(stretchId)
-        });
-      }
-    }
-
-    // 5. Mackie's Custom Added Tasks
-    const custom = Array.isArray(tasksState.customTasks) ? tasksState.customTasks : [];
-    custom.forEach(ct => {
-      if (!delSet.has(ct.id)) {
-        list.push({
-          id: ct.id,
-          isAuto: false,
-          title: ct.text || ct.title,
-          priority: ct.priority || 'Normal',
-          category: ct.category || 'General',
-          dueDate: ct.dueDate || 'To-Do',
-          details: ct.details || '',
-          completed: compSet.has(ct.id) || Boolean(ct.completed)
-        });
-      }
-    });
-
-    return list;
-  }, [tasksState, uncheckedGroceryCount, groceryList, mealPlan, todayDayName, boardData?.healthFitness, activePostpartumPhase]);
-
-  const activeTasks = useMemo(() => allActionItems.filter(t => !t.completed), [allActionItems]);
-  const completedTasks = useMemo(() => allActionItems.filter(t => t.completed), [allActionItems]);
 
   return (
     <div className={`min-h-screen relative ${theme.bgPage} ${theme.textPrimary} transition-colors duration-500 pb-12`}>
@@ -3522,26 +3668,66 @@ export default function App() {
                       </h2>
                       <CutesyBadgeDoodle season={activeSeasonKey} />
                     </div>
-                    <p className={`text-xs ${theme.textSecondary}`}>
-                      Active Day: <strong className={theme.accentText}>{targetDay}</strong> • Mon – Sun
-                    </p>
+                    <div className="flex items-center gap-1.5 flex-wrap mt-0.5">
+                      <p className={`text-xs ${theme.textSecondary}`}>
+                        Week of <strong className={theme.textPrimary}>{activeWeekRangeLabel}</strong> • Mon – Sun
+                      </p>
+                      <span className="text-[10px] text-emerald-800 bg-emerald-50 border border-emerald-200 px-2 py-0.5 rounded-full font-medium flex items-center gap-1 shadow-2xs">
+                        <span>🍃</span>
+                        <span>Auto-falls off weekly</span>
+                      </span>
+                    </div>
                   </div>
                 </div>
 
-                {totalPlannedMeals > 0 && (
-                  <button
-                    type="button"
-                    onClick={handleClearWeekMeals}
-                    className={`text-xs ${theme.textSecondary} hover:text-red-600 px-2.5 py-1 rounded-lg border ${theme.border} transition`}
-                  >
-                    Clear Week
-                  </button>
-                )}
+                <div className="flex items-center gap-2 flex-wrap">
+                  {/* Week Switcher: This Week vs Next Week */}
+                  <div className="flex items-center gap-1 bg-[#EBE4D8]/80 p-0.5 rounded-xl border border-[#DECFC0]">
+                    <button
+                      type="button"
+                      onClick={() => setMealPlanWeekOffset(0)}
+                      className={`px-2.5 py-1 rounded-lg text-xs font-semibold transition ${
+                        mealPlanWeekOffset === 0
+                          ? `${theme.cardBg} ${theme.textPrimary} shadow-2xs font-bold`
+                          : 'text-stone-600 hover:text-stone-900'
+                      }`}
+                    >
+                      This Week
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setMealPlanWeekOffset(1)}
+                      className={`px-2.5 py-1 rounded-lg text-xs font-semibold transition ${
+                        mealPlanWeekOffset === 1
+                          ? `${theme.cardBg} ${theme.textPrimary} shadow-2xs font-bold`
+                          : 'text-stone-600 hover:text-stone-900'
+                      }`}
+                    >
+                      Next Week
+                    </button>
+                  </div>
+
+                  {totalPlannedMeals > 0 && (
+                    <button
+                      type="button"
+                      onClick={handleClearWeekMeals}
+                      className={`text-xs ${theme.textSecondary} hover:text-red-600 px-2.5 py-1 rounded-lg border ${theme.border} transition`}
+                      title={mealPlanWeekOffset === 0 ? "Clear This Week's meals" : "Clear Next Week's meals"}
+                    >
+                      Clear {mealPlanWeekOffset === 0 ? 'This Week' : 'Next Week'}
+                    </button>
+                  )}
+                </div>
               </div>
 
               {/* TODAY'S MENU HIGHLIGHT BOX (Auto-populates current day & editable in place) */}
               {(() => {
-                const todayMeals = mealPlan[todayDayName] || [];
+                const todayMeals = (mealPlan[todayDayName] || []).filter(m => {
+                  if (m.scheduledDate) return m.scheduledDate === todayDateStr;
+                  if (m.weekStartDate) return m.weekStartDate === currentMonday;
+                  const mWeek = getMondayOfDateStr(String(m.addedAt || '').split('T')[0]);
+                  return mWeek === currentMonday;
+                });
                 const isTodayDragTarget = dragOverDay === `TODAY_${todayDayName}`;
                 return (
                   <div
@@ -3757,9 +3943,20 @@ export default function App() {
               {/* 7 Visual Day Boxes (Monday through Sunday) */}
               <div className="flex flex-col gap-2.5 max-h-[600px] overflow-y-auto pr-1 scrollbar-minimal">
                 {DAYS_OF_WEEK.map(dayObj => {
-                  const dayMeals = mealPlan[dayObj.key] || [];
+                  const rawMeals = mealPlan[dayObj.key] || [];
+                  const dayMeals = rawMeals.filter(m => {
+                    let mWeek = m.weekStartDate;
+                    if (!mWeek && m.scheduledDate) mWeek = getMondayOfDateStr(m.scheduledDate);
+                    if (!mWeek && m.addedAt) mWeek = getMondayOfDateStr(String(m.addedAt).split('T')[0]);
+                    if (!mWeek) return mealPlanWeekOffset === 0;
+                    return mWeek === activeMealPlanMonday;
+                  });
+                  const dateForDay = activeMealPlanDates[dayObj.key];
+                  const dateFormatted = dateForDay
+                    ? new Date(dateForDay + 'T12:00:00').toLocaleDateString('en-US', { month: 'short', day: 'numeric' })
+                    : '';
                   const isTarget = targetDay === dayObj.key;
-                  const isTodayBox = dayObj.key === todayDayName;
+                  const isTodayBox = dayObj.key === todayDayName && mealPlanWeekOffset === 0;
                   const isDragTarget = dragOverDay === dayObj.key;
 
                   return (
@@ -3776,7 +3973,7 @@ export default function App() {
                         setDragOverDay(null);
                         if (draggedRecipe) {
                           setTargetDay(dayObj.key);
-                          handleAssignRecipeToDay(draggedRecipe, dayObj.key);
+                          handleAssignRecipeToDay(draggedRecipe, dayObj.key, dateForDay, activeMealPlanMonday);
                         }
                       }}
                       className={`p-3 rounded-xl border transition cursor-pointer flex flex-col justify-between ${
@@ -3791,6 +3988,11 @@ export default function App() {
                             <span className="font-editorial text-base sm:text-lg font-bold">
                               {dayObj.key}
                             </span>
+                            {dateFormatted && (
+                              <span className={`text-xs font-medium ${theme.textSecondary}`}>
+                                • {dateFormatted}
+                              </span>
+                            )}
                             {isTodayBox && (
                               <span className="text-[10px] px-2 py-0.5 rounded-full font-bold uppercase tracking-wider bg-[#9E5A43] text-white">
                                 Today
@@ -3808,7 +4010,7 @@ export default function App() {
                             onClick={e => {
                               e.stopPropagation();
                               setTargetDay(dayObj.key);
-                              handleAssignRecipeToDay(selectedRecipeObj, dayObj.key);
+                              handleAssignRecipeToDay(selectedRecipeObj, dayObj.key, dateForDay, activeMealPlanMonday);
                             }}
                             className={`text-[11px] font-medium px-2 py-0.5 rounded-lg border ${theme.border} ${theme.cardBg} hover:${theme.accentSoft} flex items-center gap-1`}
                             title={`Add currently selected recipe (${selectedRecipeObj.title}) to ${dayObj.key}`}
@@ -3835,15 +4037,15 @@ export default function App() {
                             onKeyDown={e => {
                               if (e.key === 'Enter') {
                                 e.preventDefault();
-                                handleAddCustomMealToDay(dayObj.key);
+                                handleAddCustomMealToDay(dayObj.key, dateForDay, activeMealPlanMonday);
                               }
                             }}
-                            placeholder={`Type in a meal for ${dayObj.key}...`}
+                            placeholder={`Type a meal for ${dayObj.key}${dateFormatted ? ` (${dateFormatted})` : ''}...`}
                             className={`flex-1 min-w-0 px-2.5 py-1.5 rounded-lg ${theme.cardBg} border ${theme.border} text-xs outline-none focus:border-[#9E5A43]`}
                           />
                           <button
                             type="button"
-                            onClick={() => handleAddCustomMealToDay(dayObj.key)}
+                            onClick={() => handleAddCustomMealToDay(dayObj.key, dateForDay, activeMealPlanMonday)}
                             disabled={!(customMealInputs[dayObj.key] || '').trim()}
                             className={`px-2.5 py-1.5 rounded-lg ${theme.accentBg} ${theme.accentHover} text-white text-xs font-semibold flex items-center gap-1 transition disabled:opacity-40 shrink-0`}
                             title={`Add custom meal to ${dayObj.key} (no grocery items added)`}

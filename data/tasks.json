@@ -6,17 +6,275 @@
       "priority": "Normal",
       "category": "General",
       "dueDate": "Today",
-      "completed": false,
+      "completed": true,
       "createdAt": "2026-10-19T14:05:43.539Z"
+    },
+    {
+      "id": "task-1792423209266-6yj4",
+      "text": "Vacuum",
+      "priority": "Normal",
+      "category": "General",
+      "dueDate": "2026-10-21",
+      "completed": true,
+      "createdAt": "2026-10-19T15:20:09.266Z"
+    },
+    {
+      "id": "task-1792423190872-tmou",
+      "text": "Laundry",
+      "priority": "Normal",
+      "category": "General",
+      "dueDate": "2026-10-19",
+      "completed": true,
+      "createdAt": "2026-10-19T15:19:50.872Z"
+    },
+    {
+      "id": "task-1792423173869-zpka",
+      "text": "Vacuum",
+      "priority": "Normal",
+      "category": "General",
+      "dueDate": "2026-10-19",
+      "completed": true,
+      "createdAt": "2026-10-19T15:19:33.869Z"
+    },
+    {
+      "id": "task-1792423145878-hu6n",
+      "text": "Jbab dog park and returns",
+      "priority": "Normal",
+      "category": "General",
+      "dueDate": "2026-10-20",
+      "completed": true,
+      "createdAt": "2026-10-19T15:19:05.878Z"
+    },
+    {
+      "id": "task-1792424021175-2514",
+      "text": "Cook ground turkey-taco meat/butritos",
+      "priority": "Normal",
+      "category": "General",
+      "dueDate": "2026-10-19",
+      "completed": true,
+      "createdAt": "2026-10-19T15:33:41.175Z"
+    },
+    {
+      "id": "task-1792460146253-z837",
+      "text": "Baseboards",
+      "priority": "Normal",
+      "category": "General",
+      "dueDate": "2026-10-20",
+      "completed": true,
+      "createdAt": "2026-10-20T01:35:46.253Z"
+    },
+    {
+      "id": "task-1792460190654-klrm",
+      "text": "Review Birthplan, Mike print",
+      "priority": "Normal",
+      "category": "General",
+      "dueDate": "2026-10-20",
+      "completed": false,
+      "createdAt": "2026-10-20T01:36:30.654Z"
+    },
+    {
+      "id": "task-1792519642029-9pfh",
+      "text": "Porch poo",
+      "priority": "Normal",
+      "category": "General",
+      "dueDate": "2026-10-20",
+      "completed": false,
+      "createdAt": "2026-10-20T18:07:22.029Z"
+    },
+    {
+      "id": "task-1792519610629-991i",
+      "text": "Ice trays",
+      "priority": "Normal",
+      "category": "General",
+      "dueDate": "2026-10-20",
+      "completed": true,
+      "createdAt": "2026-10-20T18:06:50.629Z"
+    },
+    {
+      "id": "task-1792519607833-u8pk",
+      "text": "Ice trays",
+      "priority": "Normal",
+      "category": "General",
+      "dueDate": "2026-10-20",
+      "completed": true,
+      "createdAt": "2026-10-20T18:06:47.833Z"
+    },
+    {
+      "id": "task-1792519607134-ghqd",
+      "text": "Ice trays",
+      "priority": "Normal",
+      "category": "General",
+      "dueDate": "2026-10-20",
+      "completed": true,
+      "createdAt": "2026-10-20T18:06:47.134Z"
+    },
+    {
+      "id": "task-1792519601932-esqg",
+      "text": "Ice trays",
+      "priority": "Normal",
+      "category": "General",
+      "dueDate": "2026-10-20",
+      "completed": true,
+      "createdAt": "2026-10-20T18:06:41.932Z"
+    },
+    {
+      "id": "task-1792529152040-1sox",
+      "text": "Put away summer clothes, get out cool weather",
+      "priority": "Normal",
+      "category": "General",
+      "dueDate": "2026-10-21",
+      "completed": false,
+      "createdAt": "2026-10-20T20:45:52.040Z"
+    },
+    {
+      "id": "task-1792540855352-c6ju",
+      "text": "Mike print Birthplan",
+      "priority": "Normal",
+      "category": "General",
+      "dueDate": "2026-10-21",
+      "completed": false,
+      "createdAt": "2026-10-21T00:00:55.352Z"
+    },
+    {
+      "id": "task-1792540868738-02d8",
+      "text": "38 week bump pic",
+      "priority": "Normal",
+      "category": "General",
+      "dueDate": "2026-10-21",
+      "completed": false,
+      "createdAt": "2026-10-21T00:01:08.738Z"
+    },
+    {
+      "id": "task-1792940406659-vlam",
+      "text": "Dog park",
+      "priority": "Normal",
+      "category": "General",
+      "dueDate": "2026-10-29",
+      "completed": false,
+      "createdAt": "2026-10-25T15:00:06.659Z"
+    },
+    {
+      "id": "task-1792940098770-54wr",
+      "text": "Target returns on the way home",
+      "priority": "Normal",
+      "category": "General",
+      "dueDate": "2026-10-28",
+      "completed": false,
+      "createdAt": "2026-10-25T14:54:58.770Z"
+    },
+    {
+      "id": "task-1792940064872-ozeu",
+      "text": "Dog park",
+      "priority": "Normal",
+      "category": "General",
+      "dueDate": "2026-10-26",
+      "completed": false,
+      "createdAt": "2026-10-25T14:54:24.872Z"
+    },
+    {
+      "id": "task-1792940057065-8vsg",
+      "text": "Clean/organize",
+      "priority": "Normal",
+      "category": "General",
+      "dueDate": "2026-10-26",
+      "completed": false,
+      "createdAt": "2026-10-25T14:54:17.065Z"
+    },
+    {
+      "id": "task-1792939887864-t5mv",
+      "text": "Shower/hair",
+      "priority": "Normal",
+      "category": "General",
+      "dueDate": "2026-10-25",
+      "completed": false,
+      "createdAt": "2026-10-25T14:51:27.864Z"
+    },
+    {
+      "id": "task-1792939876970-y2jt",
+      "text": "Vacuum",
+      "priority": "Normal",
+      "category": "General",
+      "dueDate": "2026-10-25",
+      "completed": false,
+      "createdAt": "2026-10-25T14:51:16.970Z"
+    },
+    {
+      "id": "task-1792982072630-b6pb",
+      "text": "Vacuum",
+      "priority": "Normal",
+      "category": "General",
+      "dueDate": "2026-10-29",
+      "completed": false,
+      "createdAt": "2026-10-26T02:34:32.630Z"
+    },
+    {
+      "id": "task-1792982036918-kcbw",
+      "text": "Wash bedding, rugs",
+      "priority": "Normal",
+      "category": "General",
+      "dueDate": "2026-10-28",
+      "completed": false,
+      "createdAt": "2026-10-26T02:33:56.918Z"
+    },
+    {
+      "id": "task-1792982036434-15hy",
+      "text": "Wash bedding, rugs,",
+      "priority": "Normal",
+      "category": "General",
+      "dueDate": "2026-10-28",
+      "completed": true,
+      "createdAt": "2026-10-26T02:33:56.434Z"
+    },
+    {
+      "id": "task-1792981989820-o6z6",
+      "text": "Repack hospital bag into roller",
+      "priority": "Normal",
+      "category": "General",
+      "dueDate": "2026-10-26",
+      "completed": false,
+      "createdAt": "2026-10-26T02:33:09.820Z"
+    },
+    {
+      "id": "task-1792981959028-hd15",
+      "text": "Shower/hair",
+      "priority": "Normal",
+      "category": "General",
+      "dueDate": "2026-10-26",
+      "completed": false,
+      "createdAt": "2026-10-26T02:32:39.028Z"
+    },
+    {
+      "id": "task-1792981926928-fqrd",
+      "text": "Groom Millie",
+      "priority": "Normal",
+      "category": "General",
+      "dueDate": "2026-10-27",
+      "completed": false,
+      "createdAt": "2026-10-26T02:32:06.928Z"
     }
   ],
   "completedTaskIds": [
-    "auto-jbab-commissary-grocery-run"
+    "auto-jbab-commissary-grocery-run",
+    "task-1792418743539-vkpq",
+    "task-1792424021175-2514",
+    "task-1792423190872-tmou",
+    "task-1792423173869-zpka",
+    "task-1792519582999-gfkf",
+    "task-1792423145878-hu6n",
+    "task-1792519586462-kqrw",
+    "task-1792519610629-991i",
+    "task-1792519601932-esqg",
+    "task-1792519607134-ghqd",
+    "task-1792519607833-u8pk",
+    "task-1792460146253-z837",
+    "task-1792423209266-6yj4",
+    "task-1792982036074-ch5a",
+    "task-1792982036434-15hy"
   ],
   "deletedTaskIds": [
     "task-1792376514119-l4gi",
     "task-1792414969970-tdxy",
     "auto-jbab-commissary-grocery-run"
   ],
-  "updatedAtTs": 1792419572933
+  "updatedAtTs": 1796081818468
 }

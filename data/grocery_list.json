@@ -1,14 +1,5 @@
 {
-  "items": [
-    {
-      "id": "groc-manual-1792155502476-f70",
-      "name": "New England hazelnut decaf coffee",
-      "checked": false,
-      "sourceRecipeTitle": "Manual Addition",
-      "isManual": true,
-      "createdAt": "2026-10-16T12:58:22.476Z"
-    }
-  ],
-  "updatedAt": "2026-10-18T15:14:57.400Z",
-  "updatedAtTs": 1792336497400
+  "items": [],
+  "updatedAt": "2026-11-24T17:38:37.060Z",
+  "updatedAtTs": 1795541917060
 }

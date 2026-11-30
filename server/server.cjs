@@ -154,6 +154,102 @@ function getEstDateTime() {
   return { dateStr, timeStr, autoSeason };
 }
 
+function getMondayOfDateStr(dateStr) {
+  if (!dateStr || !/^\d{4}-\d{2}-\d{2}$/.test(dateStr)) {
+    const { dateStr: estToday } = getEstDateTime();
+    dateStr = estToday;
+  }
+  const [y, m, d] = dateStr.split('-').map(Number);
+  const dt = new Date(Date.UTC(y, m - 1, d, 12, 0, 0));
+  const day = dt.getUTCDay();
+  const diff = (day + 6) % 7; // Monday = 0 ... Sunday = 6
+  dt.setUTCDate(dt.getUTCDate() - diff);
+  return dt.toISOString().split('T')[0];
+}
+
+function getDatesForWeek(mondayStr) {
+  if (!mondayStr || !/^\d{4}-\d{2}-\d{2}$/.test(mondayStr)) {
+    mondayStr = getMondayOfDateStr();
+  }
+  const [y, m, d] = mondayStr.split('-').map(Number);
+  const dt = new Date(Date.UTC(y, m - 1, d, 12, 0, 0));
+  const map = {};
+  DAYS_OF_WEEK.forEach((dayName, idx) => {
+    const dayDt = new Date(dt);
+    dayDt.setUTCDate(dt.getUTCDate() + idx);
+    map[dayName] = dayDt.toISOString().split('T')[0];
+  });
+  return map;
+}
+
+function cleanAndRolloverMealPlan(mealPlanData) {
+  if (!mealPlanData) mealPlanData = { days: getEmptyMealPlan() };
+  if (!mealPlanData.days || typeof mealPlanData.days !== 'object') {
+    mealPlanData.days = getEmptyMealPlan();
+  }
+
+  const { dateStr } = getEstDateTime();
+  const currentMonday = getMondayOfDateStr(dateStr);
+  const datesMap = getDatesForWeek(currentMonday);
+
+  let hasChanges = false;
+  const archived = Array.isArray(mealPlanData.archived) ? [...mealPlanData.archived] : [];
+
+  for (const day of DAYS_OF_WEEK) {
+    const meals = Array.isArray(mealPlanData.days[day]) ? mealPlanData.days[day] : [];
+    const activeMeals = [];
+
+    for (const meal of meals) {
+      if (!meal) continue;
+
+      let mealWeekStart = meal.weekStartDate;
+      if (!mealWeekStart && meal.scheduledDate) {
+        mealWeekStart = getMondayOfDateStr(meal.scheduledDate);
+      }
+      if (!mealWeekStart && meal.addedAt) {
+        const addedDate = String(meal.addedAt).split('T')[0];
+        mealWeekStart = getMondayOfDateStr(addedDate);
+      }
+      if (!mealWeekStart) {
+        mealWeekStart = currentMonday;
+      }
+
+      // If the meal's week is earlier than current week's Monday, it automatically falls off!
+      if (mealWeekStart < currentMonday) {
+        hasChanges = true;
+        archived.push({
+          ...meal,
+          fellOffAt: new Date().toISOString(),
+          archivedFromDay: day,
+          expiredWeekStart: mealWeekStart
+        });
+      } else {
+        // Active for current or future week
+        if (!meal.weekStartDate) {
+          meal.weekStartDate = mealWeekStart;
+          hasChanges = true;
+        }
+        if (!meal.scheduledDate) {
+          const weekDates = getDatesForWeek(mealWeekStart);
+          meal.scheduledDate = weekDates[day] || datesMap[day];
+          hasChanges = true;
+        }
+        activeMeals.push(meal);
+      }
+    }
+
+    mealPlanData.days[day] = activeMeals;
+  }
+
+  if (hasChanges) {
+    mealPlanData.archived = archived.slice(-100);
+    mealPlanData.updatedAt = new Date().toISOString();
+    mealPlanData.updatedAtTs = Date.now();
+  }
+
+  return { mealPlanData, hasChanges };
+}
+
 function enrichScheduleEvents(scheduleData) {
   const { dateStr, timeStr } = getEstDateTime();
   const weekKeys = getNext7DaysKeys();
@@ -370,8 +466,10 @@ async function hydrateBoardFromCloud(force = false) {
     const localMealCount = countMealsInPlan(localMp?.days);
     const cloudMealCount = countMealsInPlan(cloud?.mealPlan);
     if (cloud.mealPlan && (cloudMpTs > localMpTs || (localMealCount === 0 && cloudMealCount > 0))) {
+      const cleaned = cleanAndRolloverMealPlan({ days: cloud.mealPlan });
       writeJson(MEAL_PLAN_FILE, {
-        days: cloud.mealPlan,
+        days: cleaned.mealPlanData.days,
+        archived: cleaned.mealPlanData.archived || [],
         updatedAt: new Date(cloudMpTs || Date.now()).toISOString(),
         updatedAtTs: cloudMpTs || Date.now()
       });
@@ -549,7 +647,12 @@ app.get('/api/board', async (req, res) => {
     }
   }
 
-  const mealPlanData = readJson(MEAL_PLAN_FILE, { days: getEmptyMealPlan(), updatedAt: null, updatedAtTs: 0 });
+  let mealPlanData = readJson(MEAL_PLAN_FILE, { days: getEmptyMealPlan(), updatedAt: null, updatedAtTs: 0 });
+  const cleanedMp = cleanAndRolloverMealPlan(mealPlanData);
+  if (cleanedMp.hasChanges) {
+    saveMealPlanAndSync(cleanedMp.mealPlanData);
+  }
+  mealPlanData = cleanedMp.mealPlanData;
   const groceryData = readJson(GROCERY_FILE, { items: [], updatedAt: null, updatedAtTs: 0 });
   const healthFitnessData = readJson(HEALTH_FITNESS_FILE, getDefaultHealthFitnessData());
   const tasksData = getTasksState();
@@ -618,8 +721,10 @@ app.post('/api/board/sync', async (req, res) => {
     typeof incomingMealPlan === 'object' &&
     (incMpTs > curMpTs || (curMpTs === 0 && countMealsInPlan(incomingMealPlan) > 0))
   ) {
+    const cleaned = cleanAndRolloverMealPlan({ days: incomingMealPlan, archived: mealPlanData.archived || [] });
     mealPlanData = {
-      days: incomingMealPlan,
+      days: cleaned.mealPlanData.days,
+      archived: cleaned.mealPlanData.archived || [],
       updatedAt: new Date(incMpTs || Date.now()).toISOString(),
       updatedAtTs: incMpTs || Date.now()
     };
@@ -964,14 +1069,22 @@ function cleanGroceryItemName(raw) {
 app.post('/api/meal-plan/assign', async (req, res) => {
   await hydrateBoardFromCloud(false);
 
-  const { day, recipe, slot, isManual, customTitle } = req.body;
+  const { day, recipe, slot, isManual, customTitle, scheduledDate, weekStartDate } = req.body;
   if (!day || !DAYS_OF_WEEK.includes(day)) {
     return res.status(400).json({ error: 'Valid day (Monday-Sunday) is required' });
   }
 
-  const mealPlanData = readJson(MEAL_PLAN_FILE, { days: getEmptyMealPlan() });
+  let mealPlanData = readJson(MEAL_PLAN_FILE, { days: getEmptyMealPlan() });
+  const cleaned = cleanAndRolloverMealPlan(mealPlanData);
+  mealPlanData = cleaned.mealPlanData;
   mealPlanData.days = mealPlanData.days || getEmptyMealPlan();
   mealPlanData.days[day] = mealPlanData.days[day] || [];
+
+  const { dateStr } = getEstDateTime();
+  const currentMonday = getMondayOfDateStr(dateStr);
+  const finalWeekStart = weekStartDate || (scheduledDate ? getMondayOfDateStr(scheduledDate) : currentMonday);
+  const weekDates = getDatesForWeek(finalWeekStart);
+  const finalScheduledDate = scheduledDate || weekDates[day] || dateStr;
 
   const instanceId = `meal-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`;
 
@@ -988,6 +1101,8 @@ app.post('/api/meal-plan/assign', async (req, res) => {
       category: 'Custom Meal',
       isManual: true,
       slot: slot || 'Custom',
+      weekStartDate: finalWeekStart,
+      scheduledDate: finalScheduledDate,
       addedAt: new Date().toISOString()
     };
     mealPlanData.days[day].push(mealEntry);
@@ -1015,6 +1130,8 @@ app.post('/api/meal-plan/assign', async (req, res) => {
     page: recipe.page,
     isManual: false,
     slot: slot || recipe.category || 'Meal',
+    weekStartDate: finalWeekStart,
+    scheduledDate: finalScheduledDate,
     addedAt: new Date().toISOString()
   };
 
@@ -1144,9 +1261,25 @@ app.put('/api/meal-plan/:day/:instanceId', async (req, res) => {
 
 app.post('/api/meal-plan/clear', async (req, res) => {
   await hydrateBoardFromCloud(false);
-  const empty = getEmptyMealPlan();
-  const mpTs = saveMealPlanAndSync({ days: empty });
-  res.json({ success: true, mealPlan: empty, mealPlanUpdatedAt: mpTs });
+  const { weekStartDate } = req.body || {};
+  let mealPlanData = readJson(MEAL_PLAN_FILE, { days: getEmptyMealPlan() });
+  if (weekStartDate) {
+    mealPlanData.days = mealPlanData.days || getEmptyMealPlan();
+    for (const day of DAYS_OF_WEEK) {
+      if (Array.isArray(mealPlanData.days[day])) {
+        mealPlanData.days[day] = mealPlanData.days[day].filter(m => {
+          let mWeek = m.weekStartDate;
+          if (!mWeek && m.scheduledDate) mWeek = getMondayOfDateStr(m.scheduledDate);
+          if (!mWeek && m.addedAt) mWeek = getMondayOfDateStr(String(m.addedAt).split('T')[0]);
+          return mWeek !== weekStartDate;
+        });
+      }
+    }
+  } else {
+    mealPlanData.days = getEmptyMealPlan();
+  }
+  const mpTs = saveMealPlanAndSync(mealPlanData);
+  res.json({ success: true, mealPlan: mealPlanData.days, mealPlanUpdatedAt: mpTs });
 });
 
 // ============================================================================
@@ -2773,6 +2906,25 @@ cron.schedule(
       }
     } catch (e) {
       console.warn('[Cron 06:30 AM EST] Oura morning sync note:', e.message);
+    }
+  },
+  { timezone: 'America/New_York' }
+);
+
+// Weekly automatic meal plan rollover: past weeks' meals automatically fall off for the new week every Monday at 00:01 AM EST
+cron.schedule(
+  '1 0 * * 1',
+  async () => {
+    try {
+      console.log('[Cron Monday 00:01 AM EST] Performing weekly meal plan rollover (falling off previous week)...');
+      let mpData = readJson(MEAL_PLAN_FILE, { days: getEmptyMealPlan() });
+      const { mealPlanData, hasChanges } = cleanAndRolloverMealPlan(mpData);
+      if (hasChanges) {
+        saveMealPlanAndSync(mealPlanData);
+        console.log('[Cron Monday 00:01 AM EST] Rolled over meal plan successfully.');
+      }
+    } catch (e) {
+      console.warn('[Cron Monday 00:01 AM EST] Meal plan rollover warning:', e.message);
     }
   },
   { timezone: 'America/New_York' }

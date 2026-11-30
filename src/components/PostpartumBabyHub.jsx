@@ -74,6 +74,7 @@ export default function PostpartumBabyHub({
   const [weightInput, setWeightInput] = useState(String(activeDayPoint.weightLbs || 7.5));
   const [activeGraphTab, setActiveGraphTab] = useState('all');
   const [selectedAapWeekId, setSelectedAapWeekId] = useState('week-1');
+  const [confirmingReset, setConfirmingReset] = useState(false);
 
   useEffect(() => {
     setWeightInput(String(activeDayPoint.weightLbs || 0));
@@ -183,7 +184,7 @@ export default function PostpartumBabyHub({
   };
 
   const handleResetTracker = async () => {
-    if (!window.confirm('Reset sample baseline data to 0 for a fresh start?')) return;
+    setConfirmingReset(false);
     try {
       const res = await fetch(`${API_BASE}/baby-tracker/reset`, { method: 'POST' });
       if (res.ok) {
@@ -260,14 +261,34 @@ export default function PostpartumBabyHub({
                 </button>
               );
             })}
-            <button
-              type="button"
-              onClick={handleResetTracker}
-              className={`p-1.5 rounded-xl border ${theme.border} ${theme.cardSubtle} text-stone-500 hover:text-red-600 transition`}
-              title="Reset baseline sample data to zero"
-            >
-              <RotateCcw className="w-3.5 h-3.5" />
-            </button>
+            {confirmingReset ? (
+              <div className="flex items-center gap-1.5 px-2 py-1 rounded-xl bg-red-50 dark:bg-red-950/40 border border-red-200 dark:border-red-900/60 text-xs">
+                <span className="text-red-700 dark:text-red-300 font-medium">Reset sample data to 0?</span>
+                <button
+                  type="button"
+                  onClick={handleResetTracker}
+                  className="px-2 py-0.5 rounded-lg bg-red-600 text-white font-semibold hover:bg-red-700 transition cursor-pointer"
+                >
+                  Confirm Reset
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setConfirmingReset(false)}
+                  className="px-2 py-0.5 rounded-lg border border-stone-300 dark:border-stone-600 text-stone-600 dark:text-stone-300 hover:bg-stone-100 dark:hover:bg-stone-800 transition cursor-pointer"
+                >
+                  Cancel
+                </button>
+              </div>
+            ) : (
+              <button
+                type="button"
+                onClick={() => setConfirmingReset(true)}
+                className={`p-1.5 rounded-xl border ${theme.border} ${theme.cardSubtle} text-stone-500 hover:text-red-600 transition cursor-pointer`}
+                title="Reset baseline sample data to zero"
+              >
+                <RotateCcw className="w-3.5 h-3.5" />
+              </button>
+            )}
           </div>
         </div>
 
