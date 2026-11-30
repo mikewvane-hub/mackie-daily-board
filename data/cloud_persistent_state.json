@@ -1,9 +1,9 @@
 {
   "version": 2,
-  "updatedAt": 1796075247816,
+  "updatedAt": 1796075385891,
   "mealPlanUpdatedAt": 1795541917058,
   "groceryUpdatedAt": 1795541917060,
-  "suggestionsUpdatedAt": 1792940148369,
+  "suggestionsUpdatedAt": 1796075385889,
   "babyTrackerUpdatedAt": 1791172501842,
   "mealPlan": {
     "Monday": [
@@ -66,23 +66,15 @@
   },
   "groceryList": [],
   "suggestions": {
-    "items": [
-      {
-        "id": "sug-1792940147611-db6d",
-        "text": "When input meals in on certain days, I want them to automatically fall off for the next week",
-        "category": "General",
-        "author": "Mackie",
-        "createdAt": "2026-10-25T14:55:47.610Z",
-        "formattedDate": "Oct 25, 2026 at 10:55 AM EST"
-      }
-    ],
+    "items": [],
     "deletedIds": [
       "sug-test-sync",
       "sug-1791158808969-dboh",
       "sug-e2e-test-1791172504270",
       "sug-1791243388182-w6l3",
       "sug-1791330297776-rler",
-      "sug-1792361848243-cs4p"
+      "sug-1792361848243-cs4p",
+      "sug-1792940147611-db6d"
     ]
   },
   "babyTracker": {
