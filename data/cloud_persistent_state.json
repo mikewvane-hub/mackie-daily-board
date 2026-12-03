@@ -1,6 +1,6 @@
 {
   "version": 2,
-  "updatedAt": 1796324724497,
+  "updatedAt": 1796324904096,
   "mealPlanUpdatedAt": 1795541917058,
   "groceryUpdatedAt": 1795541917060,
   "suggestionsUpdatedAt": 1796075385889,
@@ -6662,13 +6662,13 @@
           "source": "Google Calendar"
         }
       ],
-      "2020-10-04": [
+      "2020-11-01": [
         {
           "id": "78pofss0f1638fe07h0h64po0a@google.com",
-          "date": "2020-10-04",
+          "date": "2020-11-01",
           "time": "18:30",
           "endTime": "21:30",
-          "title": "Weekly Family Zoom Call",
+          "title": "Family Zoom",
           "location": "https://projekt202.zoom.us/j/9029622241?pwd=eFVWZUdCa0xZTUNyM05tNDlNM1ZMQT09",
           "category": "Family",
           "notes": "Taylor Blair is inviting you to a scheduled Zoom meeting.\n\nTopic: Taylor Blair's Personal Meeting Room\n\nJoin Zoom Meeting\nhttps://projekt202.zoom.us/j/9029622241?pwd=eFVWZUdCa0xZTU",
@@ -20761,14 +20761,14 @@
     "deletedEventIds": [
       "evt-1792414955699"
     ],
-    "lastSynced": "2026-12-03T19:05:24.403Z",
-    "updatedAt": "2026-12-03T19:05:24.403Z",
-    "updatedAtTs": 1796324724403,
+    "lastSynced": "2026-12-03T19:08:24.004Z",
+    "updatedAt": "2026-12-03T19:08:24.004Z",
+    "updatedAtTs": 1796324904004,
     "source": "Google Calendar (Live iCal Sync)",
     "account": "amblair92@gmail.com",
     "authorized": true
   },
-  "scheduleUpdatedAt": 1796324724403,
+  "scheduleUpdatedAt": 1796324904004,
   "tasks": {
     "customTasks": [
       {
