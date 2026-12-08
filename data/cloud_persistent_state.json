@@ -1,6 +1,6 @@
 {
   "version": 2,
-  "updatedAt": 1796770949683,
+  "updatedAt": 1796771105573,
   "mealPlanUpdatedAt": 1795541917058,
   "groceryUpdatedAt": 1795541917060,
   "suggestionsUpdatedAt": 1796075385889,
@@ -20761,14 +20761,14 @@
     "deletedEventIds": [
       "evt-1792414955699"
     ],
-    "lastSynced": "2026-12-08T23:02:29.664Z",
-    "updatedAt": "2026-12-08T23:02:29.664Z",
-    "updatedAtTs": 1796770949664,
+    "lastSynced": "2026-12-08T23:05:05.568Z",
+    "updatedAt": "2026-12-08T23:05:05.568Z",
+    "updatedAtTs": 1796771105568,
     "source": "Google Calendar (Live iCal Sync)",
     "account": "amblair92@gmail.com",
     "authorized": true
   },
-  "scheduleUpdatedAt": 1796770949664,
+  "scheduleUpdatedAt": 1796771105568,
   "tasks": {
     "customTasks": [
       {
