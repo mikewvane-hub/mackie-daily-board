@@ -1,68 +1,18 @@
 {
   "version": 2,
-  "updatedAt": 1797434110415,
-  "mealPlanUpdatedAt": 1795541917058,
+  "updatedAt": 1797434254979,
+  "mealPlanUpdatedAt": 1797434254947,
   "groceryUpdatedAt": 1795541917060,
   "suggestionsUpdatedAt": 1796075385889,
   "babyTrackerUpdatedAt": 1791172501842,
   "mealPlan": {
-    "Monday": [
-      {
-        "instanceId": "meal-1792336427257-2edt",
-        "recipeId": null,
-        "title": "HelloFresh",
-        "category": "Custom Meal",
-        "isManual": true,
-        "slot": "Custom",
-        "addedAt": "2026-10-18T15:13:47.257Z"
-      }
-    ],
-    "Tuesday": [
-      {
-        "instanceId": "meal-1792940280161-lsub",
-        "recipeId": null,
-        "title": "HelloFresh",
-        "category": "Custom Meal",
-        "isManual": true,
-        "slot": "Custom",
-        "addedAt": "2026-10-25T14:58:00.161Z"
-      }
-    ],
-    "Wednesday": [
-      {
-        "instanceId": "meal-1792940288965-39cs",
-        "recipeId": null,
-        "title": "Hellofresh",
-        "category": "Custom Meal",
-        "isManual": true,
-        "slot": "Custom",
-        "addedAt": "2026-10-25T14:58:08.965Z"
-      }
-    ],
-    "Thursday": [
-      {
-        "instanceId": "meal-1792940296866-oefb",
-        "recipeId": null,
-        "title": "HelloFresh",
-        "category": "Custom Meal",
-        "isManual": true,
-        "slot": "Custom",
-        "addedAt": "2026-10-25T14:58:16.866Z"
-      }
-    ],
+    "Monday": [],
+    "Tuesday": [],
+    "Wednesday": [],
+    "Thursday": [],
     "Friday": [],
     "Saturday": [],
-    "Sunday": [
-      {
-        "instanceId": "meal-1792940335459-ju4g",
-        "recipeId": null,
-        "title": "Lambchops",
-        "category": "Custom Meal",
-        "isManual": true,
-        "slot": "Custom",
-        "addedAt": "2026-10-25T14:58:55.459Z"
-      }
-    ]
+    "Sunday": []
   },
   "groceryList": [],
   "suggestions": {
