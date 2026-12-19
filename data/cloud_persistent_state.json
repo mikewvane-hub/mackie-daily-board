@@ -1,6 +1,6 @@
 {
   "version": 2,
-  "updatedAt": 1797666290571,
+  "updatedAt": 1797666301148,
   "mealPlanUpdatedAt": 1797434254947,
   "groceryUpdatedAt": 1795541917060,
   "suggestionsUpdatedAt": 1796075385889,
@@ -6612,10 +6612,10 @@
           "source": "Google Calendar"
         }
       ],
-      "2020-11-01": [
+      "2020-10-11": [
         {
           "id": "78pofss0f1638fe07h0h64po0a@google.com",
-          "date": "2020-11-01",
+          "date": "2020-10-11",
           "time": "18:30",
           "endTime": "21:30",
           "title": "Family Zoom",
@@ -20709,14 +20709,14 @@
     },
     "customEvents": [],
     "deletedEventIds": [],
-    "lastSynced": "2026-12-19T07:44:48.770Z",
-    "updatedAt": "2026-12-19T07:44:48.770Z",
-    "updatedAtTs": 1797666288770,
+    "lastSynced": "2026-12-19T07:45:01.139Z",
+    "updatedAt": "2026-12-19T07:45:01.139Z",
+    "updatedAtTs": 1797666301139,
     "source": "Google Calendar (Live iCal Sync)",
     "account": "amblair92@gmail.com",
     "authorized": true
   },
-  "scheduleUpdatedAt": 1797666288770,
+  "scheduleUpdatedAt": 1797666301139,
   "tasks": {
     "customTasks": [
       {
