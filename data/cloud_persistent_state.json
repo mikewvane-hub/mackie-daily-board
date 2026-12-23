@@ -1,6 +1,6 @@
 {
   "version": 2,
-  "updatedAt": 1797990384370,
+  "updatedAt": 1798004470815,
   "mealPlanUpdatedAt": 1797434254947,
   "groceryUpdatedAt": 1795541917060,
   "suggestionsUpdatedAt": 1796075385889,
@@ -676,7 +676,6 @@
   "schedule": {
     "events": [],
     "weekSchedule": {
-      "2026-12-22": [],
       "2026-12-23": [],
       "2026-12-24": [],
       "2026-12-25": [],
@@ -797,6 +796,7 @@
       "2027-02-17": [],
       "2027-02-18": [],
       "2027-02-19": [],
+      "2027-02-20": [],
       "2026-11-28": [
         {
           "id": "2anqva85cdht5d433b2l711of6@google.com_2026-11-28",
@@ -1117,10 +1117,10 @@
           "source": "Google Calendar"
         }
       ],
-      "2021-03-04": [
+      "2021-08-18": [
         {
           "id": "3guq382m3b5rkcepd229vjm668@google.com",
-          "date": "2021-03-04",
+          "date": "2021-08-18",
           "time": "19:00",
           "endTime": "21:00",
           "title": "Blair Family Zoom",
@@ -20709,14 +20709,14 @@
     },
     "customEvents": [],
     "deletedEventIds": [],
-    "lastSynced": "2026-12-23T01:46:22.521Z",
-    "updatedAt": "2026-12-23T01:46:22.521Z",
-    "updatedAtTs": 1797990382521,
+    "lastSynced": "2026-12-23T05:41:10.754Z",
+    "updatedAt": "2026-12-23T05:41:10.754Z",
+    "updatedAtTs": 1798004470754,
     "source": "Google Calendar (Live iCal Sync)",
     "account": "amblair92@gmail.com",
     "authorized": true
   },
-  "scheduleUpdatedAt": 1797990382521,
+  "scheduleUpdatedAt": 1798004470754,
   "tasks": {
     "customTasks": [
       {
