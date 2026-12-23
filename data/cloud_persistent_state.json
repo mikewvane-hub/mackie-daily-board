@@ -1,6 +1,6 @@
 {
   "version": 2,
-  "updatedAt": 1798058366747,
+  "updatedAt": 1798058401326,
   "mealPlanUpdatedAt": 1797434254947,
   "groceryUpdatedAt": 1795541917060,
   "suggestionsUpdatedAt": 1796075385889,
@@ -1117,16 +1117,16 @@
           "source": "Google Calendar"
         }
       ],
-      "2021-03-04": [
+      "2021-06-24": [
         {
           "id": "3guq382m3b5rkcepd229vjm668@google.com",
-          "date": "2021-03-04",
+          "date": "2021-06-24",
           "time": "19:00",
           "endTime": "21:00",
           "title": "Blair Family Zoom",
           "location": "https://projekt202.zoom.us/j/9029622241",
           "category": "Family",
-          "notes": "Taylor Blair is inviting you to a scheduled Zoom meeting.\n\nJoin Zoom Meeting\nhttps://projekt202.zoom.us/j/9029622241\n\nMeeting ID: 902 962 2241\nOne tap mobile\n+13462487799,,90296222",
+          "notes": "Taylor Blair is inviting you to a scheduled Zoom meeting.<br><br>Join Zoom Meeting<br><a href=\"https://projekt202.zoom.us/j/9029622241\">https://projekt202.zoom.us/j/9029622241</a><",
           "source": "Google Calendar"
         }
       ],
@@ -20709,14 +20709,14 @@
     },
     "customEvents": [],
     "deletedEventIds": [],
-    "lastSynced": "2026-12-23T20:39:25.863Z",
-    "updatedAt": "2026-12-23T20:39:25.863Z",
-    "updatedAtTs": 1798058365863,
+    "lastSynced": "2026-12-23T20:40:01.321Z",
+    "updatedAt": "2026-12-23T20:40:01.321Z",
+    "updatedAtTs": 1798058401321,
     "source": "Google Calendar (Live iCal Sync)",
     "account": "amblair92@gmail.com",
     "authorized": true
   },
-  "scheduleUpdatedAt": 1798058365863,
+  "scheduleUpdatedAt": 1798058401321,
   "tasks": {
     "customTasks": [
       {
