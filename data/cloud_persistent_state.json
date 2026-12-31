@@ -1,6 +1,6 @@
 {
   "version": 2,
-  "updatedAt": 1798677457145,
+  "updatedAt": 1798695713295,
   "mealPlanUpdatedAt": 1797434254947,
   "groceryUpdatedAt": 1795541917060,
   "suggestionsUpdatedAt": 1796075385889,
@@ -676,7 +676,6 @@
   "schedule": {
     "events": [],
     "weekSchedule": {
-      "2026-12-30": [],
       "2026-12-31": [],
       "2027-01-01": [],
       "2027-01-02": [],
@@ -761,6 +760,20 @@
       "2027-02-25": [],
       "2027-02-26": [],
       "2027-02-27": [],
+      "2027-02-28": [
+        {
+          "id": "2anqva85cdht5d433b2l711of6@google.com_2027-02-28",
+          "date": "2027-02-28",
+          "time": "ALL DAY",
+          "endTime": "",
+          "title": "Dog flea/tick/worker",
+          "location": "",
+          "category": "Work",
+          "notes": "",
+          "recurring": true,
+          "source": "Google Calendar"
+        }
+      ],
       "2026-12-28": [
         {
           "id": "2anqva85cdht5d433b2l711of6@google.com_2026-12-28",
@@ -1119,16 +1132,16 @@
           "source": "Google Calendar"
         }
       ],
-      "2021-03-04": [
+      "2021-06-24": [
         {
           "id": "3guq382m3b5rkcepd229vjm668@google.com",
-          "date": "2021-03-04",
+          "date": "2021-06-24",
           "time": "19:00",
           "endTime": "21:00",
           "title": "Blair Family Zoom",
           "location": "https://projekt202.zoom.us/j/9029622241",
           "category": "Family",
-          "notes": "Taylor Blair is inviting you to a scheduled Zoom meeting.\n\nJoin Zoom Meeting\nhttps://projekt202.zoom.us/j/9029622241\n\nMeeting ID: 902 962 2241\nOne tap mobile\n+13462487799,,90296222",
+          "notes": "Taylor Blair is inviting you to a scheduled Zoom meeting.<br><br>Join Zoom Meeting<br><a href=\"https://projekt202.zoom.us/j/9029622241\">https://projekt202.zoom.us/j/9029622241</a><",
           "source": "Google Calendar"
         }
       ],
@@ -12372,20 +12385,6 @@
           "source": "Google Calendar"
         }
       ],
-      "2027-02-28": [
-        {
-          "id": "2anqva85cdht5d433b2l711of6@google.com_2027-02-28",
-          "date": "2027-02-28",
-          "time": "ALL DAY",
-          "endTime": "",
-          "title": "Dog flea/tick/worker",
-          "location": "",
-          "category": "Work",
-          "notes": "",
-          "recurring": true,
-          "source": "Google Calendar"
-        }
-      ],
       "2027-03-28": [
         {
           "id": "2anqva85cdht5d433b2l711of6@google.com_2027-03-28",
@@ -20725,14 +20724,14 @@
     },
     "customEvents": [],
     "deletedEventIds": [],
-    "lastSynced": "2026-12-31T00:37:33.693Z",
-    "updatedAt": "2026-12-31T00:37:33.693Z",
-    "updatedAtTs": 1798677453693,
+    "lastSynced": "2026-12-31T05:41:53.286Z",
+    "updatedAt": "2026-12-31T05:41:53.286Z",
+    "updatedAtTs": 1798695713286,
     "source": "Google Calendar (Live iCal Sync)",
     "account": "amblair92@gmail.com",
     "authorized": true
   },
-  "scheduleUpdatedAt": 1798677453693,
+  "scheduleUpdatedAt": 1798695713286,
   "tasks": {
     "customTasks": [
       {
